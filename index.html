@@ -420,7 +420,64 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
-import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
+import { unzipSync, strFromU8 } from "three/addons/libs/fflate.module.js";
+
+/* 3MF-læser, der også klarer filer fra MakerWorld/Bambu Studio,
+   hvor modellen ligger i separate filer (3D/Objects/...). */
+function parse3MF(buffer){
+  const files = unzipSync(new Uint8Array(buffer));
+  const docs = {};
+  for (const name in files) {
+    if (/\.model$/i.test(name)) docs["/" + name.replace(/^\/+/, "").toLowerCase()] =
+      new DOMParser().parseFromString(strFromU8(files[name]), "application/xml");
+  }
+  const paths = Object.keys(docs);
+  if (!paths.length) throw new Error("Ingen model i 3MF-filen");
+  const mainPath = paths.find(p => p === "/3d/3dmodel.model") || paths[0];
+  const tag = (el, n) => [...el.getElementsByTagNameNS("*", n)];
+  const attr = (el, n) => { for (const a of el.attributes) if (a.localName === n) return a.value; return null; };
+  const toMatrix = t => {
+    const m = new THREE.Matrix4();
+    if (!t) return m;
+    const a = t.trim().split(/\s+/).map(Number);
+    if (a.length === 12) m.set(a[0],a[3],a[6],a[9], a[1],a[4],a[7],a[10], a[2],a[5],a[8],a[11], 0,0,0,1);
+    return m;
+  };
+  const out = [], v = new THREE.Vector3();
+  function emit(path, id, M, depth){
+    const doc = docs[(path || mainPath).toLowerCase()];
+    if (!doc || depth > 10) return;
+    const obj = tag(doc, "object").find(o => o.getAttribute("id") === id);
+    if (!obj) return;
+    const mesh = tag(obj, "mesh")[0];
+    if (mesh) {
+      const verts = tag(mesh, "vertex").map(e => [+e.getAttribute("x"), +e.getAttribute("y"), +e.getAttribute("z")]);
+      for (const t of tag(mesh, "triangle")) {
+        for (const k of ["v1", "v2", "v3"]) {
+          const p = verts[+t.getAttribute(k)];
+          if (!p) continue;
+          v.set(p[0], p[1], p[2]).applyMatrix4(M); out.push(v.x, v.y, v.z);
+        }
+      }
+    }
+    for (const c of tag(obj, "component")) {
+      emit(attr(c, "path") || path, c.getAttribute("objectid"), M.clone().multiply(toMatrix(c.getAttribute("transform"))), depth + 1);
+    }
+  }
+  const items = tag(docs[mainPath], "item");
+  if (items.length) {
+    for (const it of items) {
+      if (it.getAttribute("printable") === "0") continue;
+      emit(attr(it, "path") || mainPath, it.getAttribute("objectid"), toMatrix(it.getAttribute("transform")), 0);
+    }
+  } else {
+    for (const o of tag(docs[mainPath], "object")) emit(mainPath, o.getAttribute("id"), new THREE.Matrix4(), 0);
+  }
+  if (!out.length) throw new Error("Ingen trekanter i 3MF-filen");
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(out, 3));
+  return new THREE.Mesh(geo);
+}
 
 /* ===== INDSTILLINGER – ret priserne her ===== */
 const S = {
@@ -463,7 +520,7 @@ function loadModel(data, ext){
   try {
     if (ext === "stl") obj = new THREE.Mesh(new STLLoader().parse(data));
     else if (ext === "obj") obj = new OBJLoader().parse(data);
-    else obj = new ThreeMFLoader().parse(data);
+    else obj = parse3MF(data);
     obj.updateMatrixWorld(true);
     const list = [], v = new THREE.Vector3();
     obj.traverse(m => {
@@ -471,6 +528,7 @@ function loadModel(data, ext){
       const p = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : p.count;
       for (let i = 0; i < n; i++){ v.fromBufferAttribute(p, idx ? idx.getX(i) : i).applyMatrix4(m.matrixWorld); list.push(v.x, v.y, v.z); }
     });
+    if (!list.length) throw new Error("Tom model");
     origTris = new Float32Array(list);
     const mn = [Infinity,Infinity,Infinity], mx = [-Infinity,-Infinity,-Infinity];
     for (let i = 0; i < origTris.length; i += 3) for (let k = 0; k < 3; k++){ mn[k] = Math.min(mn[k], origTris[i+k]); mx[k] = Math.max(mx[k], origTris[i+k]); }
