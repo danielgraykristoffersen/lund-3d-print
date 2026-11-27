@@ -21,6 +21,11 @@
     --line: #d5e2f2;
     --warn: #c23b3b;
     --warn-soft: #fdeeee;
+    --orange: #ff7a1a;
+    --orange-ink: #241405;
+    --orange-text: #c45400;
+    --ok: #1f9d63;
+    --field: #f6f9fd;
     --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
     --body: "Inter", "Segoe UI", system-ui, sans-serif;
   }
@@ -29,6 +34,7 @@
       --blue: #6aa8f0; --blue-deep: #9cc6f7; --blue-soft: #16273d;
       --ink: #e8eef7; --muted: #a3b2c7; --bg: #0d1726; --card: #14223a;
       --line: #24395a; --warn: #f08080; --warn-soft: #2c1a1f;
+      --orange: #ff8a33; --orange-text: #ffa25c; --ok: #4fd69a; --field: #0f1a2c;
       color-scheme: dark;
     }
   }
@@ -50,12 +56,12 @@
   .hero-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; margin-top: 3rem; }
   .hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); }
   .hero p { font-size: 1.15rem; max-width: 34rem; opacity: .95; margin: 1rem 0 1.75rem; }
-  .btn { display: inline-block; background: #fff; color: #1f5fae; font-weight: 600; padding: .85rem 1.5rem; border-radius: 999px; text-decoration: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn { display: inline-block; background: var(--orange); color: var(--orange-ink); font-weight: 600; padding: .85rem 1.5rem; border-radius: 999px; text-decoration: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   .btn:hover { transform: translateY(-1px); }
   .btn.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.7); margin-left: .5rem; }
   .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
   .steps li { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 14px; padding: .9rem 1rem; display: flex; gap: .85rem; align-items: center; }
-  .steps b { font-family: var(--display); background: #fff; color: #1f5fae; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .steps b { font-family: var(--display); background: var(--orange); color: var(--orange-ink); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; flex: none; }
 
   section { padding-block: 4rem 1rem; }
   .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 600; color: var(--blue-deep); margin-bottom: .4rem; }
@@ -72,36 +78,48 @@
   .toy p { margin: 0; color: var(--muted); font-size: .95rem; flex: 1; }
   .toy .meta { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; font-size: .85rem; }
   .title-row { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
-  .price { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--blue-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .price { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--orange-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .price-note { color: var(--muted); font-size: .9rem; margin: 1rem 0 0; }
   .tag { background: var(--blue-soft); color: var(--blue-deep); padding: .2rem .6rem; border-radius: 999px; font-weight: 600; }
 
   /* Order form */
-  .order { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem; align-items: start; }
-  .order aside p { color: var(--muted); }
-  form { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 1.5rem; display: grid; gap: 1rem; }
+  .lead { color: var(--muted); max-width: 46rem; margin: -.75rem 0 1.75rem; }
+  .order { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.5rem; align-items: start; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 1.5rem; display: grid; gap: 1rem; min-width: 0; }
+  .sticky { position: sticky; top: 1rem; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
   label { font-weight: 600; font-size: .92rem; display: grid; gap: .35rem; }
-  label small { font-weight: 400; color: var(--muted); }
-  input[type=text], input[type=email], input[type=url], select, textarea {
-    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .8rem; width: 100%;
-  }
-  textarea { min-height: 100px; resize: vertical; }
-  .drop { border: 2px dashed var(--blue); border-radius: 14px; background: var(--blue-soft); padding: 1.75rem 1rem; text-align: center; cursor: pointer; transition: background .15s; position: relative; }
-  .drop.over { background: color-mix(in srgb, var(--blue) 22%, var(--blue-soft)); }
-  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  label small, .hint { font-weight: 400; color: var(--muted); font-size: .85rem; margin: 0; }
+  textarea { min-height: 90px; resize: vertical; }
+  .group { border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: .75rem; }
+  .group h3, .group summary { font-family: var(--body); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--orange-text); margin: 0; }
+  .group summary { cursor: pointer; }
+  details.group[open] { gap: .75rem; }
+  details.group > :not(summary) { margin-top: .75rem; }
+  .drop { border: 2px dashed var(--blue); border-radius: 14px; background: var(--blue-soft); padding: 1.75rem 1rem; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; position: relative; font-weight: 400; display: block; }
+  .drop.over { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--blue-soft)); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
   .drop svg { width: 40px; height: 40px; color: var(--blue-deep); }
   .drop strong { display: block; font-family: var(--display); font-size: 1.1rem; margin-top: .4rem; }
   .drop span { color: var(--muted); font-size: .9rem; }
-  .drop .file-name { color: var(--blue-deep); font-weight: 600; margin-top: .5rem; display: block; }
+  .drop .file-name { color: var(--ok); font-weight: 600; margin-top: .5rem; display: block; }
+  #viewer { height: 280px; border-radius: 14px; background: #0e1b2e; position: relative; overflow: hidden; }
+  #viewer canvas { display: block; width: 100%; height: 100%; }
+  #viewer .dims { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.55); color: #fff; padding: .2rem .6rem; border-radius: 8px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .warn { color: var(--warn); font-size: .9rem; margin: 0; }
   .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; font-size: .92rem; }
-  .check input { margin-top: .3rem; width: 18px; height: 18px; flex: none; }
-  form .btn { background: var(--blue-deep); color: #fff; justify-self: start; }
-  @media (prefers-color-scheme: dark) { form .btn { background: var(--blue); color: #0d1726; } }
-
-  .rules { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 16px; padding: 1.25rem 1.4rem; display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; }
-  .rules svg { width: 28px; height: 28px; color: var(--warn); flex: none; }
-  .rules h3 { color: var(--warn); font-size: 1.1rem; margin-bottom: .25rem; }
+  .check input { margin-top: .3rem; width: 18px; height: 18px; flex: none; accent-color: var(--orange); }
+  .quote { background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+  .quote .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .quote small { color: var(--muted); display: block; font-size: .82rem; }
+  .quote .n { font-family: var(--display); font-size: 2rem; font-weight: 700; color: var(--orange-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .quote .bd { margin-top: .6rem; border-top: 1px solid var(--line); padding-top: .5rem; font-size: .88rem; }
+  .quote .bd div { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); padding: .1rem 0; }
+  .quote .bd b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rules { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 14px; padding: 1rem 1.1rem; display: flex; gap: .8rem; align-items: flex-start; font-size: .92rem; }
+  .rules svg { width: 24px; height: 24px; color: var(--warn); flex: none; }
+  .rules h3 { color: var(--warn); font-size: 1rem; margin-bottom: .25rem; }
   .rules ul { margin: 0; padding-left: 1.1rem; }
 
   footer { margin-top: 4rem; border-top: 1px solid var(--line); padding-block: 2rem; color: var(--muted); font-size: .9rem; }
@@ -109,10 +127,12 @@
 
   @media (max-width: 820px) {
     .hero-body, .order { grid-template-columns: 1fr; }
+    .sticky { position: static; }
     .grid { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 520px) {
     .grid, .row { grid-template-columns: 1fr; }
+    .row3 { grid-template-columns: 1fr 1fr; }
     nav .links { display: none; }
     .btn.ghost { margin: .75rem 0 0; }
   }
@@ -144,8 +164,8 @@
       </div>
       <ol class="steps">
         <li><b>1</b><span>Find en 3D-fil, eller vælg en af vores populære prints</span></li>
-        <li><b>2</b><span>Upload filen i formularen herunder</span></li>
-        <li><b>3</b><span>Vi skriver tilbage med pris og hvornår det er klar</span></li>
+        <li><b>2</b><span>Upload filen, og se prisen med det samme</span></li>
+        <li><b>3</b><span>Vi tjekker modellen og skriver, når den er godkendt</span></li>
         <li><b>4</b><span>Vi printer og leverer i Lund. Betal med MobilePay eller kontant</span></li>
       </ol>
     </div>
@@ -218,88 +238,147 @@
           </div>
         </article>
       </div>
-      <p class="price-note">Priserne gælder for én figur i normal størrelse. Ekstra store prints eller dine egne filer får en pris, når vi har set filen.</p>
+      <p class="price-note">Priserne gælder for én figur i normal størrelse. Upload din egen fil herunder for at få en præcis pris.</p>
     </div>
   </section>
 
   <section id="bestil">
-    <div class="wrap order">
-      <aside>
-        <div class="eyebrow">Bestil et print</div>
-        <h2>Send os din 3D-fil</h2>
-        <p>Træk din fil ind i feltet, eller klik for at vælge den. Vi tager imod STL-, 3MF- og OBJ-filer. Har du flere filer, så pak dem i en ZIP-fil.</p>
-        <p>Er filen for stor, kan du i stedet indsætte et link til modellen, for eksempel fra Printables eller Thingiverse.</p>
-        <p>Vi svarer på din e-mail med en pris, før vi går i gang.</p>
-
-        <div class="rules" id="regler">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
-          <div>
-            <h3>Vigtigt</h3>
-            <ul>
-              <li>Vi printer ikke våben eller ting, der ligner våben.</li>
-              <li>Modellen skal være gratis og have lov til at blive printet.</li>
-            </ul>
-          </div>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Bestil et print</div>
+          <h2>Send din 3D-fil og se prisen</h2>
         </div>
-      </aside>
+      </div>
+      <p class="lead">Træk din fil ind, så regner siden prisen ud med det samme ud fra filament og printtid. Vi tager imod STL, 3MF og OBJ. Har du flere filer, så pak dem i en ZIP-fil.</p>
 
-      <form id="order-form" action="https://formsubmit.co/andreasgraykristoffersen@gmail.com" method="POST" enctype="multipart/form-data">
-        <input type="hidden" name="_subject" value="Ny 3D-print bestilling">
+      <form id="order-form" class="order" action="https://formsubmit.co/andreasgraykristoffersen@gmail.com" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_subject" id="subject-field" value="Ny 3D-print bestilling">
         <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_autoresponse" id="auto-field" value="">
+        <input type="hidden" name="Ordrenummer" id="order-no">
+        <input type="hidden" name="Pris" id="price-field" value="Ukendt">
+        <input type="hidden" name="Slice-info" id="slice-field">
 
-        <div class="row">
-          <label for="navn">Dit navn
-            <input type="text" id="navn" name="Navn" required autocomplete="name">
-          </label>
-          <label for="email">Din e-mail <small>så vi kan svare dig</small>
-            <input type="email" id="email" name="email" required autocomplete="email">
-          </label>
-        </div>
-
-        <label for="fil">3D-fil
-          <div class="drop" id="drop">
+        <div class="panel">
+          <label class="drop" id="drop" for="fil">
             <input type="file" id="fil" name="attachment" accept=".stl,.3mf,.obj,.zip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-            <strong>Slip din fil her</strong>
-            <span>eller klik for at vælge · STL, 3MF, OBJ eller ZIP</span>
+            <strong>Slip din 3D-fil her</strong>
+            <span>eller klik for at vælge · STL, 3MF, OBJ eller ZIP · højst 10 MB</span>
             <span class="file-name" id="file-name" hidden></span>
+          </label>
+          <div id="viewer" hidden><span class="dims" id="dims"></span></div>
+          <p class="warn" id="file-warn" hidden></p>
+
+          <label for="link">Eller link til modellen <small>(hvis filen er for stor)</small>
+            <input type="url" id="link" name="Link til model" placeholder="https://www.printables.com/model/...">
+          </label>
+
+          <div class="group">
+            <h3>Materiale og farve</h3>
+            <div class="row">
+              <label for="material">Materiale
+                <select id="material" name="Materiale">
+                  <option value="PLA">PLA (standard)</option>
+                  <option value="TPU">TPU (blød, kun hvid)</option>
+                </select>
+              </label>
+              <label for="farve">Farve
+                <select id="farve" name="Farve">
+                  <option>Sort</option><option>Hvid</option><option>Grå</option>
+                  <option>Rød</option><option>Orange</option><option>Gul</option>
+                  <option>Grøn</option><option>Blå</option><option>Lilla</option>
+                  <option>Lyserød</option><option value="Flere farver">Flere farver</option>
+                </select>
+              </label>
+            </div>
           </div>
-        </label>
 
-        <label for="link">Eller link til modellen <small>(valgfrit)</small>
-          <input type="url" id="link" name="Link til model" placeholder="https://www.printables.com/model/...">
-        </label>
+          <div class="group">
+            <h3>Størrelse og antal</h3>
+            <div class="row">
+              <label for="scale">Skala (%)
+                <input type="number" id="scale" name="Skala %" min="10" max="400" step="5" value="100">
+              </label>
+              <label for="antal">Antal
+                <input type="number" id="antal" name="Antal" min="1" max="50" value="1">
+              </label>
+            </div>
+            <p class="hint" id="scale-info">100 % er den originale størrelse.</p>
+          </div>
 
-        <div class="row">
-          <label for="farve">Farve
-            <select id="farve" name="Farve">
-              <option>Ligegyldigt</option>
-              <option>Sort</option>
-              <option>Hvid</option>
-              <option>Blå</option>
-              <option>Rød</option>
-              <option>Grøn</option>
-              <option>Andet (skriv i beskeden)</option>
-            </select>
-          </label>
-          <label for="antal">Antal
-            <select id="antal" name="Antal">
-              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>Flere</option>
-            </select>
-          </label>
+          <details class="group">
+            <summary>Print-indstillinger (valgfrit)</summary>
+            <div class="row3">
+              <label for="quality">Kvalitet
+                <select id="quality" name="Kvalitet">
+                  <option value="Normal (0,2 mm)" data-h="0.2">Normal</option>
+                  <option value="Fin (0,12 mm)" data-h="0.12">Fin</option>
+                  <option value="Hurtig (0,28 mm)" data-h="0.28">Hurtig</option>
+                </select>
+              </label>
+              <label for="infill">Fyld
+                <select id="infill" name="Fyld">
+                  <option value="15 %" data-i="0.15">15 %</option>
+                  <option value="40 %" data-i="0.40">40 %</option>
+                  <option value="100 %" data-i="1">100 %</option>
+                </select>
+              </label>
+              <label for="walls">Vægge
+                <select id="walls" name="Vægge">
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+            </div>
+            <p class="hint">Ikke sikker? Lad dem stå. Det passer til det meste.</p>
+          </details>
         </div>
 
-        <label for="besked">Besked <small>(størrelse, ønsker, hvor vi skal levere)</small>
-          <textarea id="besked" name="Besked"></textarea>
-        </label>
+        <div class="panel sticky">
+          <div class="row">
+            <label for="navn">Dit navn
+              <input type="text" id="navn" name="name" required autocomplete="name">
+            </label>
+            <label for="email">Din e-mail
+              <input type="email" id="email" name="email" required autocomplete="email">
+            </label>
+          </div>
 
-        <label class="check" for="ok">
-          <input type="checkbox" id="ok" name="Regler accepteret" value="Ja" required>
-          <span>Jeg bekræfter, at modellen ikke er et våben, og at den må printes gratis.</span>
-        </label>
+          <label for="besked">Besked <small>(ønsker, hvor vi skal levere i Lund)</small>
+            <textarea id="besked" name="Besked"></textarea>
+          </label>
 
-        <p id="form-error" style="color:var(--warn);margin:0" hidden>Upload en fil eller indsæt et link til modellen.</p>
-        <button class="btn" type="submit">Send bestilling</button>
+          <div class="rules" id="regler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
+            <div>
+              <h3>Vigtigt</h3>
+              <ul>
+                <li>Vi printer ikke våben eller ting, der ligner våben.</li>
+                <li>Modellen skal være gratis og have lov til at blive printet.</li>
+              </ul>
+            </div>
+          </div>
+
+          <label class="check" for="ok">
+            <input type="checkbox" id="ok" name="Regler accepteret" value="Ja" required>
+            <span>Jeg bekræfter, at modellen ikke er et våben, og at den må printes gratis.</span>
+          </label>
+
+          <div class="quote" aria-live="polite">
+            <div class="top">
+              <div><small>Du skal betale</small><div class="n" id="price-out">–</div></div>
+              <small id="grams-out" style="text-align:right">Upload en fil for at få en pris</small>
+            </div>
+            <div class="bd" id="breakdown" hidden></div>
+          </div>
+          <p class="hint">Prisen er filament, printtid og strøm plus 5–10 kr. til os. Du betaler med MobilePay eller kontant, når du får dit print.</p>
+
+          <p class="warn" id="form-error" hidden>Upload en fil eller indsæt et link til modellen.</p>
+          <button class="btn" type="submit" id="send-btn">Send bestilling</button>
+        </div>
       </form>
     </div>
   </section>
@@ -312,35 +391,269 @@
   </div>
 </footer>
 
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 <script>
+  // Simple form helpers (work even if the 3D part can't load)
   const drop = document.getElementById('drop');
   const fileInput = document.getElementById('fil');
-  const fileName = document.getElementById('file-name');
-
-  function showFile() {
-    const f = fileInput.files[0];
-    if (f) {
-      fileName.textContent = 'Valgt: ' + f.name + ' (' + (f.size / 1024 / 1024).toFixed(1) + ' MB)';
-      fileName.hidden = false;
-    } else {
-      fileName.hidden = true;
-    }
-  }
-  fileInput.addEventListener('change', showFile);
   ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, () => drop.classList.add('over')));
   ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('over')));
-
-  document.getElementById('order-form').addEventListener('submit', (e) => {
-    const hasFile = fileInput.files.length > 0;
-    const hasLink = document.getElementById('link').value.trim() !== '';
-    const err = document.getElementById('form-error');
-    if (!hasFile && !hasLink) {
-      e.preventDefault();
-      err.hidden = false;
-    } else {
-      err.hidden = true;
-    }
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0], el = document.getElementById('file-name');
+    el.hidden = !f;
+    if (f) el.textContent = '✓ ' + f.name + ' (' + (f.size / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB)';
   });
+  document.getElementById('order-form').addEventListener('submit', (e) => {
+    const ok = fileInput.files.length > 0 || document.getElementById('link').value.trim() !== '';
+    document.getElementById('form-error').hidden = ok;
+    if (!ok) e.preventDefault();
+  });
+</script>
+<script type="module">
+/* Prisberegner – baseret på Andreas 3D Prints */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
+
+/* ===== INDSTILLINGER – ret priserne her ===== */
+const S = {
+  MAX_MB: 10, MAX_SIZE_MM: 256,
+  FILAMENT: {                                   // hvad filament koster (kr. pr. kg)
+    PLA: { krPerKg: 150, density: 1.24, speed: 1.0 },
+    TPU: { krPerKg: 300, density: 1.21, speed: 0.35 },
+  },
+  TPU_EXTRA_KR: 5,
+  POWER_KR_PER_HOUR: 0.40, WEAR_KR_PER_HOUR: 0.60,
+  MULTI_PURGE_GRAMS: 15,
+  PROFIT_MIN: 5, PROFIT_MAX: 10, PROFIT_PER_HOUR: 1,   // 5 kr + 1 kr pr. time, højst 10 kr
+  LINE_W: 0.42, SHELL_MM: 0.8, AVG_SPEED: 70, LAYER_CHANGE_S: 2.5, WARMUP_MIN: 4,
+};
+
+const $ = id => document.getElementById(id);
+const kr = n => n.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr.";
+const fileInput = $("fil"), viewer = $("viewer"), fileWarn = $("file-warn");
+let origTris = null, origBounds = null, tris = null, bounds = null, sliceResult = null;
+
+fileInput.addEventListener("change", () => handleFile(fileInput.files[0]));
+
+function warn(t){ fileWarn.textContent = t; fileWarn.hidden = !t; }
+
+function handleFile(f){
+  warn("");
+  origTris = null; sliceResult = null;
+  if (!f) { viewer.hidden = true; updatePrice(); return; }
+  const ext = f.name.split(".").pop().toLowerCase();
+  if (!["stl","3mf","obj","zip"].includes(ext)) { warn("Den filtype virker ikke. Brug STL, 3MF, OBJ eller ZIP."); fileInput.value = ""; $("file-name").hidden = true; updatePrice(); return; }
+  if (f.size > S.MAX_MB*1024*1024) { warn(`Filen er for stor (højst ${S.MAX_MB} MB). Indsæt i stedet et link til modellen.`); fileInput.value = ""; $("file-name").hidden = true; updatePrice(); return; }
+  if (ext === "zip") { viewer.hidden = true; updatePrice(); return; }
+  const r = new FileReader();
+  r.onload = () => loadModel(r.result, ext);
+  ext === "obj" ? r.readAsText(f) : r.readAsArrayBuffer(f);
+}
+
+function loadModel(data, ext){
+  let obj;
+  try {
+    if (ext === "stl") obj = new THREE.Mesh(new STLLoader().parse(data));
+    else if (ext === "obj") obj = new OBJLoader().parse(data);
+    else obj = new ThreeMFLoader().parse(data);
+    obj.updateMatrixWorld(true);
+    const list = [], v = new THREE.Vector3();
+    obj.traverse(m => {
+      if (!m.isMesh) return;
+      const p = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : p.count;
+      for (let i = 0; i < n; i++){ v.fromBufferAttribute(p, idx ? idx.getX(i) : i).applyMatrix4(m.matrixWorld); list.push(v.x, v.y, v.z); }
+    });
+    origTris = new Float32Array(list);
+    const mn = [Infinity,Infinity,Infinity], mx = [-Infinity,-Infinity,-Infinity];
+    for (let i = 0; i < origTris.length; i += 3) for (let k = 0; k < 3; k++){ mn[k] = Math.min(mn[k], origTris[i+k]); mx[k] = Math.max(mx[k], origTris[i+k]); }
+    for (let i = 0; i < origTris.length; i += 3){ origTris[i] -= mn[0]; origTris[i+1] -= mn[1]; origTris[i+2] -= mn[2]; }
+    origBounds = { x: mx[0]-mn[0], y: mx[1]-mn[1], z: mx[2]-mn[2] };
+  } catch (e) {
+    console.error(e);
+    viewer.hidden = true; origTris = null;
+    warn("Vi kunne ikke læse modellen, men filen bliver stadig sendt. Du får prisen på mail.");
+    updatePrice(); return;
+  }
+  runSlice();
+  showPreview(obj);
+}
+
+function applyScale(){
+  const s = Math.min(400, Math.max(10, parseFloat($("scale").value) || 100)) / 100;
+  tris = new Float32Array(origTris.length);
+  for (let i = 0; i < origTris.length; i++) tris[i] = origTris[i] * s;
+  bounds = { x: origBounds.x*s, y: origBounds.y*s, z: origBounds.z*s };
+  const dims = `${bounds.x.toFixed(0)} × ${bounds.y.toFixed(0)} × ${bounds.z.toFixed(0)} mm`;
+  $("dims").textContent = dims;
+  $("scale-info").textContent = `Størrelse: ${dims} (original ${origBounds.x.toFixed(0)} × ${origBounds.y.toFixed(0)} × ${origBounds.z.toFixed(0)} mm)`;
+  warn(Math.max(bounds.x, bounds.y, bounds.z) > S.MAX_SIZE_MM ? `Modellen er større end ${S.MAX_SIZE_MM} mm. Gør skalaen mindre.` : "");
+}
+
+/* 3D-visning (prisen virker også uden) */
+let renderer, scene, camera, controls, current;
+function showPreview(obj){
+  try {
+    viewer.hidden = false;
+    if (!renderer){
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(devicePixelRatio);
+      renderer.setSize(viewer.clientWidth, viewer.clientHeight);
+      viewer.appendChild(renderer.domElement);
+      scene = new THREE.Scene(); scene.background = new THREE.Color(0x0e1b2e);
+      camera = new THREE.PerspectiveCamera(45, viewer.clientWidth / viewer.clientHeight, 0.1, 10000);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.2));
+      const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(1, 2, 1.5); scene.add(d);
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; controls.autoRotateSpeed = 2;
+      (function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+      addEventListener("resize", () => {
+        renderer.setSize(viewer.clientWidth, viewer.clientHeight);
+        camera.aspect = viewer.clientWidth / viewer.clientHeight; camera.updateProjectionMatrix();
+      });
+    }
+    if (current) scene.remove(current);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: .5, metalness: .1 });
+    obj.traverse(c => { if (c.isMesh) c.material = mat; });
+    const g = new THREE.Group(); g.add(obj); g.rotation.x = -Math.PI / 2;
+    const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    g.position.sub(c); g.position.y += size.y / 2;
+    scene.add(g); current = g;
+    const r = Math.max(size.x, size.y, size.z);
+    camera.position.set(r*1.3, r, r*1.3); controls.target.set(0, size.y/2, 0);
+    camera.near = r/100; camera.far = r*100; camera.updateProjectionMatrix();
+  } catch (e) {
+    console.warn("Ingen 3D-visning:", e);
+    viewer.hidden = true; renderer = null;
+    viewer.querySelectorAll("canvas").forEach(c => c.remove());
+  }
+}
+
+/* Slicer: skærer modellen i lag og regner gram og printtid ud */
+function slice(tris, h, infill, walls){
+  const nL = Math.max(1, Math.ceil(bounds.z / h));
+  const perim = new Float64Array(nL), area = new Float64Array(nL);
+  let supportVol = 0;
+  const P = [0,0,0,0];
+  for (let t = 0; t < tris.length; t += 9){
+    const ax=tris[t],ay=tris[t+1],az=tris[t+2], bx=tris[t+3],by=tris[t+4],bz=tris[t+5], cx=tris[t+6],cy=tris[t+7],cz=tris[t+8];
+    const ux=bx-ax,uy=by-ay,uz=bz-az, vx=cx-ax,vy=cy-ay,vz=cz-az;
+    const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    const nlen = Math.hypot(nx,ny,nz) || 1;
+    const avgZ = (az+bz+cz)/3;
+    if (nz/nlen < -0.7 && avgZ > 0.5) supportVol += (Math.abs(nz)/2) * avgZ * 0.15;
+    const zmin = Math.min(az,bz,cz), zmax = Math.max(az,bz,cz);
+    const i0 = Math.max(0, Math.ceil(zmin/h - 0.5)), i1 = Math.min(nL-1, Math.floor(zmax/h - 0.5));
+    if (i1 < i0 || (Math.abs(nx) + Math.abs(ny)) < 1e-12) continue;
+    const tx = -ny, ty = nx;
+    for (let i = i0; i <= i1; i++){
+      const z = (i + 0.5) * h + 1e-7;
+      let k = 0;
+      if ((az-z)*(bz-z) < 0){ const s=(z-az)/(bz-az); P[k++]=ax+s*(bx-ax); P[k++]=ay+s*(by-ay); }
+      if ((bz-z)*(cz-z) < 0){ const s=(z-bz)/(cz-bz); P[k++]=bx+s*(cx-bx); P[k++]=by+s*(cy-by); }
+      if (k < 4 && (cz-z)*(az-z) < 0){ const s=(z-cz)/(az-cz); P[k++]=cx+s*(ax-cx); P[k++]=cy+s*(ay-cy); }
+      if (k < 4) continue;
+      let px=P[0],py=P[1],qx=P[2],qy=P[3];
+      if ((qx-px)*tx + (qy-py)*ty < 0){ [px,qx]=[qx,px]; [py,qy]=[qy,py]; }
+      perim[i] += Math.hypot(qx-px, qy-py);
+      area[i]  += (px*qy - qx*py) / 2;
+    }
+  }
+  const wallW = walls * S.LINE_W, shellN = Math.max(1, Math.ceil(S.SHELL_MM / h));
+  let vol = 0;
+  for (let i = 0; i < nL; i++){
+    const a = Math.max(0, area[i]);
+    const wall = Math.min(a, perim[i] * wallW);
+    const inner = a - wall;
+    let covered = Infinity;
+    for (let j = i - shellN; j <= i + shellN; j++) covered = Math.min(covered, (j < 0 || j >= nL) ? 0 : Math.max(0, area[j]));
+    const solid = Math.min(inner, Math.max(0, a - covered));
+    vol += (wall + solid + (inner - solid) * infill) * h;
+  }
+  vol += supportVol;
+  return { volMm3: vol, layers: nL, supportVol, h };
+}
+
+function runSlice(){
+  if (!origTris) { updatePrice(); return; }
+  applyScale();
+  $("grams-out").textContent = "Regner prisen ud…";
+  setTimeout(() => {
+    sliceResult = slice(tris,
+      parseFloat($("quality").selectedOptions[0].dataset.h),
+      parseFloat($("infill").selectedOptions[0].dataset.i),
+      parseInt($("walls").value));
+    updatePrice();
+  }, 30);
+}
+
+function updatePrice(){
+  const qty = Math.max(1, parseInt($("antal").value) || 1);
+  const bd = $("breakdown");
+  if (!sliceResult) {
+    $("price-out").textContent = "–"; bd.hidden = true;
+    $("grams-out").textContent = fileInput.files[0] ? "Ingen pris for denne fil. Du får prisen på mail." : "Upload en fil for at få en pris";
+    $("price-field").value = "Ukendt – skal beregnes";
+    $("slice-field").value = "";
+    return;
+  }
+  const matName = $("material").value, mat = S.FILAMENT[matName];
+  const multi = $("farve").value === "Flere farver";
+  const grams = sliceResult.volMm3 / 1000 * mat.density * 1.05 + (multi ? S.MULTI_PURGE_GRAMS : 0);
+  const pathMm = sliceResult.volMm3 / (S.LINE_W * sliceResult.h);
+  const hours = (pathMm / (S.AVG_SPEED * mat.speed) + sliceResult.layers * S.LAYER_CHANGE_S) / 3600 * (multi ? 1.5 : 1) + S.WARMUP_MIN / 60;
+
+  const filamentKr = grams * mat.krPerKg / 1000 * qty;
+  const machineKr  = hours * (S.POWER_KR_PER_HOUR + S.WEAR_KR_PER_HOUR) * qty;
+  const profit     = Math.min(S.PROFIT_MAX, Math.max(S.PROFIT_MIN, S.PROFIT_MIN + hours * qty * S.PROFIT_PER_HOUR));
+  const tpuKr      = matName === "TPU" ? S.TPU_EXTRA_KR : 0;
+  const total      = Math.ceil(filamentKr + machineKr + profit + tpuKr);
+
+  const tH = Math.floor(hours), tM = Math.round((hours - tH) * 60);
+  const timeTxt = (tH ? tH + " t " : "") + tM + " min";
+  $("price-out").textContent = total + " kr.";
+  $("grams-out").textContent = `ca. ${grams.toFixed(0)} g · ${timeTxt} pr. stk.`;
+  bd.innerHTML =
+    `<div>Filament (${(grams*qty).toFixed(0)} g ${matName})<b>${kr(filamentKr)}</b></div>` +
+    `<div>Printtid, strøm og slid (${qty} × ${timeTxt})<b>${kr(machineKr)}</b></div>` +
+    (tpuKr ? `<div>TPU-tillæg<b>${kr(tpuKr)}</b></div>` : "") +
+    `<div>Service<b>${kr(profit)}</b></div>` +
+    (sliceResult.supportVol > 50 ? `<div>Inkl. support til udhæng</div>` : "");
+  bd.hidden = false;
+  $("price-field").value = `${total} kr. (filament ${kr(filamentKr)}, maskine ${kr(machineKr)}, service ${kr(profit)}${tpuKr ? ", TPU " + kr(tpuKr) : ""})`;
+  $("slice-field").value = `${bounds.x.toFixed(0)}×${bounds.y.toFixed(0)}×${bounds.z.toFixed(0)} mm, ${sliceResult.layers} lag, ca. ${grams.toFixed(0)} g og ${timeTxt} pr. stk.`;
+}
+
+// TPU findes kun i hvid
+$("material").addEventListener("input", () => {
+  const tpu = $("material").value === "TPU";
+  [...$("farve").options].forEach(o => o.disabled = tpu && o.value !== "Hvid");
+  if (tpu) $("farve").value = "Hvid";
+  updatePrice();
+});
+["farve", "antal"].forEach(id => $(id).addEventListener("input", updatePrice));
+["quality", "infill", "walls", "scale"].forEach(id => $(id).addEventListener("change", runSlice));
+
+// Ordrenummer og kvitterings-mail
+$("order-form").addEventListener("submit", ev => {
+  if (ev.defaultPrevented) return;
+  const no = "L3D-" + Math.floor(1000 + Math.random() * 9000);
+  $("order-no").value = no;
+  $("subject-field").value = `Ny 3D-print bestilling ${no} fra ${$("navn").value}`;
+  const price = sliceResult ? $("price-out").textContent : "";
+  $("auto-field").value = price
+    ? `Tak for din bestilling (${no})! Prisen er ${price} Vi tjekker modellen og skriver til dig, når den er godkendt. Du betaler med MobilePay eller kontant, når du får dit print.`
+    : `Tak for din bestilling (${no})! Vi tjekker modellen og sender dig prisen på mail.`;
+  $("send-btn").textContent = "Sender…";
+  $("send-btn").disabled = true;
+});
 </script>
 </body>
 </html>
