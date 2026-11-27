@@ -108,6 +108,8 @@
   #viewer canvas { display: block; width: 100%; height: 100%; }
   #viewer .dims { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.55); color: #fff; padding: .2rem .6rem; border-radius: 8px; font-size: .8rem; font-variant-numeric: tabular-nums; }
   .warn { color: var(--warn); font-size: .9rem; margin: 0; }
+  .sent { background: color-mix(in srgb, var(--ok) 14%, var(--card)); border: 1px solid var(--ok); border-radius: 14px; padding: 1rem 1.1rem; font-size: .95rem; }
+  .sent strong { display: block; color: var(--ok); margin-bottom: .2rem; }
   .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; font-size: .92rem; }
   .check input { margin-top: .3rem; width: 18px; height: 18px; flex: none; accent-color: var(--orange); }
   .quote { background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
@@ -250,19 +252,21 @@
           <h2>Send din 3D-fil og se prisen</h2>
         </div>
       </div>
-      <p class="lead">Træk din fil ind, så regner siden prisen ud med det samme ud fra filament og printtid. Vi tager imod STL, 3MF og OBJ. Har du flere filer, så pak dem i en ZIP-fil.</p>
+      <p class="lead">Træk din fil ind, så regner siden prisen ud med det samme ud fra filament og printtid. Vi tager imod STL, 3MF og OBJ. Indsæt også et link til modellen, så vi kan hente den. Har du selv lavet filen, skriver vi til dig og beder om den.</p>
 
-      <form id="order-form" class="order" action="https://formsubmit.co/andreasgraykristoffersen@gmail.com" method="POST" enctype="multipart/form-data">
-        <input type="hidden" name="_subject" id="subject-field" value="Ny 3D-print bestilling">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_autoresponse" id="auto-field" value="">
+      <form id="order-form" class="order" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="9c003153-1ea0-434b-b3dd-bfa81ecab4b0">
+        <input type="hidden" name="subject" id="subject-field" value="Ny 3D-print bestilling">
+        <input type="hidden" name="from_name" value="Lund 3D Print hjemmeside">
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="Filnavn" id="file-field" value="">
         <input type="hidden" name="Ordrenummer" id="order-no">
         <input type="hidden" name="Pris" id="price-field" value="Ukendt">
         <input type="hidden" name="Slice-info" id="slice-field">
 
         <div class="panel">
           <label class="drop" id="drop" for="fil">
-            <input type="file" id="fil" name="attachment" accept=".stl,.3mf,.obj,.zip">
+            <input type="file" id="fil" accept=".stl,.3mf,.obj,.zip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
             <strong>Slip din 3D-fil her</strong>
             <span>eller klik for at vælge · STL, 3MF, OBJ eller ZIP · højst 10 MB</span>
@@ -271,7 +275,7 @@
           <div id="viewer" hidden><span class="dims" id="dims"></span></div>
           <p class="warn" id="file-warn" hidden></p>
 
-          <label for="link">Eller link til modellen <small>(hvis filen er for stor)</small>
+          <label for="link">Link til modellen <small>(fx fra MakerWorld eller Printables, så vi kan hente den)</small>
             <input type="url" id="link" name="Link til model" placeholder="https://www.printables.com/model/...">
           </label>
 
@@ -377,6 +381,7 @@
           <p class="hint">Prisen er filament, printtid og strøm plus 5–10 kr. til os. Du betaler med MobilePay eller kontant, når du får dit print.</p>
 
           <p class="warn" id="form-error" hidden>Upload en fil eller indsæt et link til modellen.</p>
+          <div class="sent" id="sent" hidden></div>
           <button class="btn" type="submit" id="send-btn">Send bestilling</button>
         </div>
       </form>
@@ -408,10 +413,39 @@
     el.hidden = !f;
     if (f) el.textContent = '✓ ' + f.name + ' (' + (f.size / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB)';
   });
-  document.getElementById('order-form').addEventListener('submit', (e) => {
-    const ok = fileInput.files.length > 0 || document.getElementById('link').value.trim() !== '';
-    document.getElementById('form-error').hidden = ok;
-    if (!ok) e.preventDefault();
+  // Send ordren til Andreas' Gmail via Web3Forms
+  const form = document.getElementById('order-form');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('form-error'), btn = document.getElementById('send-btn'), sent = document.getElementById('sent');
+    const f = fileInput.files[0];
+    const ok = !!f || document.getElementById('link').value.trim() !== '';
+    err.textContent = 'Upload en fil eller indsæt et link til modellen.';
+    err.hidden = ok;
+    if (!ok) return;
+    const no = 'L3D-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('order-no').value = no;
+    document.getElementById('subject-field').value = 'Ny 3D-print bestilling ' + no + ' fra ' + document.getElementById('navn').value;
+    document.getElementById('file-field').value = f ? f.name + ' (kunden skal sende filen, hvis der ikke er et link)' : 'Ingen fil, se link';
+    btn.disabled = true; btn.textContent = 'Sender…';
+    try {
+      const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false) throw new Error(j.message || 'HTTP ' + r.status);
+      const price = document.getElementById('price-out').textContent;
+      sent.innerHTML = '<strong>Tak! Din bestilling ' + no + ' er sendt.</strong> ' +
+        (price && price !== '–' ? 'Prisen er ' + price + ' ' : '') +
+        'Vi tjekker modellen og skriver til dig på mail, når den er godkendt.';
+      sent.hidden = false;
+      btn.textContent = 'Sendt ✓';
+      form.reset();
+      document.getElementById('file-name').hidden = true;
+    } catch (ex) {
+      console.error(ex);
+      err.textContent = 'Bestillingen blev ikke sendt. Prøv igen om lidt.';
+      err.hidden = false;
+      btn.disabled = false; btn.textContent = 'Send bestilling';
+    }
   });
 </script>
 <script type="module">
@@ -699,19 +733,6 @@ $("material").addEventListener("input", () => {
 ["farve", "antal"].forEach(id => $(id).addEventListener("input", updatePrice));
 ["quality", "infill", "walls", "scale"].forEach(id => $(id).addEventListener("change", runSlice));
 
-// Ordrenummer og kvitterings-mail
-$("order-form").addEventListener("submit", ev => {
-  if (ev.defaultPrevented) return;
-  const no = "L3D-" + Math.floor(1000 + Math.random() * 9000);
-  $("order-no").value = no;
-  $("subject-field").value = `Ny 3D-print bestilling ${no} fra ${$("navn").value}`;
-  const price = sliceResult ? $("price-out").textContent : "";
-  $("auto-field").value = price
-    ? `Tak for din bestilling (${no})! Prisen er ${price} Vi tjekker modellen og skriver til dig, når den er godkendt. Du betaler med MobilePay eller kontant, når du får dit print.`
-    : `Tak for din bestilling (${no})! Vi tjekker modellen og sender dig prisen på mail.`;
-  $("send-btn").textContent = "Sender…";
-  $("send-btn").disabled = true;
-});
 </script>
 </body>
 </html>
