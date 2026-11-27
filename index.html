@@ -521,7 +521,7 @@ function showPreview(obj){
     }
     if (current) scene.remove(current);
     const mat = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: .5, metalness: .1 });
-    obj.traverse(c => { if (c.isMesh) c.material = mat; });
+    obj.traverse(c => { if (c.isMesh) { c.geometry.computeVertexNormals(); c.material = mat; } });
     const g = new THREE.Group(); g.add(obj); g.rotation.x = -Math.PI / 2;
     const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     g.position.sub(c); g.position.y += size.y / 2;
